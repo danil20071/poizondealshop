@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoizonDeal</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #121218;
+            --bg-card: #1a1a24;
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --heart-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .favorites-btn {
+            position: relative;
+            background: var(--bg-card);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .favorites-btn:hover {
+            background: var(--accent);
+        }
+
+        .favorites-btn .badge {
+            background: var(--heart-red);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hero {
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            padding: 32px 24px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Category Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            background: var(--bg-card);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Product Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        /* Product Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(124, 58, 237, 0.2);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .like-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .like-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .like-btn.liked {
+            background: var(--heart-red);
+        }
+
+        .like-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            stroke: white;
+            transition: all 0.3s;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-light);
+            margin-bottom: 12px;
+        }
+
+        .card-contact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .card-contact:hover {
+            background: rgba(124, 58, 237, 0.3);
+        }
+
+        .card-contact span:first-child {
+            font-size: 16px;
+        }
+
+        /* Favorites View */
+        .favorites-view {
+            display: none;
+        }
+
+        .favorites-view.active {
+            display: block;
+        }
+
+        .products-view {
+            display: block;
+        }
+
+        .products-view.hidden {
+            display: none;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--accent-light);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 20px;
+            padding: 8px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 20px;
+            z-index: 100;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            color: var(--accent-light);
+        }
+
+        .nav-btn-icon {
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">PoizonDeal</div>
+            <button class="favorites-btn" onclick="showFavorites()">
+                ❤️ Избранное
+                <span class="badge" id="favorites-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Products View -->
+        <div class="products-view" id="products-view">
+            <div class="hero">
+                <div class="hero-title">🔥 Добро пожаловать!</div>
+                <div class="hero-subtitle">Лучшие вещи по честным ценам</div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="filterCategory('all')">Все</button>
+                <button class="tab" onclick="filterCategory('shoes')">👟 Обувь</button>
+                <button class="tab" onclick="filterCategory('clothes')">👕 Одежда</button>
+                <button class="tab" onclick="filterCategory('accessories')">⌚ Аксессуары</button>
+            </div>
+
+            <div class="grid" id="products-grid"></div>
+        </div>
+
+        <!-- Favorites View -->
+        <div class="favorites-view" id="favorites-view">
+            <button class="back-btn" onclick="showProducts()">← Назад</button>
+            <div id="favorites-content"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <button class="nav-btn active" onclick="showProducts()">
+                <span class="nav-btn-icon">🏠</span>
+                Главная
+            </button>
+            <button class="nav-btn" onclick="showFavorites()">
+                <span class="nav-btn-icon">❤️</span>
+                Избранное
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+
+        // Product Data
+        const products = [
+            {
+                id: 1,
+                title: "Jordan 1 Retro High OG",
+                price: "45 000 ₽",
+                category: "shoes",
+                emoji: "👟",
+                color: "#e94560",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 2,
+                title: "Supreme Box Logo Hoodie",
+                price: "32 000 ₽",
+                category: "clothes",
+                emoji: "👕",
+                color: "#ef4444",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 3,
+                title: "Apple Watch Ultra 2",
+                price: "78 000 ₽",
+                category: "accessories",
+                emoji: "⌚",
+                color: "#f97316",
+                phone: "+7 (999) 765-43-21"
+            },
+            {
+                id: 4,
+                title: "Nike Dunk Low Panda",
+                price: "28 000 ₽",
+                category: "shoes",
+                emoji: "👟",
+                color: "#1a1a1a",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 5,
+                title: "Gucci Marmont Belt",
+                price: "55 000 ₽",
+                category: "accessories",
+                emoji: "👜",
+                color: "#d4af37",
+                phone: "+7 (999) 765-43-21"
+            },
+            {
+                id: 6,
+                title: "Travis Scott x Nike",
+                price: "65 000 ₽",
+                category: "shoes",
+                emoji: "👟",
+                color: "#92400e",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 7,
+                title: "Stussy 8-Ball Tee",
+                price: "12 000 ₽",
+                category: "clothes",
+                emoji: "👕",
+                color: "#1a1a1a",
+                phone: "+7 (999) 765-43-21"
+            },
+            {
+                id: 8,
+                title: "AirPods Pro 2",
+                price: "35 000 ₽",
+                category: "accessories",
+                emoji: "🎧",
+                color: "#ffffff",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 9,
+                title: "Adidas Samba OG",
+                price: "18 000 ₽",
+                category: "shoes",
+                emoji: "👟",
+                color: "#ffffff",
+                phone: "+7 (999) 765-43-21"
+            },
+            {
+                id: 10,
+                title: "Palace Tri-Ferg Hoodie",
+                price: "25 000 ₽",
+                category: "clothes",
+                emoji: "👕",
+                color: "#2563eb",
+                phone: "+7 (999) 123-45-67"
+            },
+            {
+                id: 11,
+                title: "Rolex Submariner",
+                price: "850 000 ₽",
+                category: "accessories",
+                emoji: "⌚",
+                color: "#065f46",
+                phone: "+7 (999) 765-43-21"
+            },
+            {
+                id: 12,
+                title: "Yeezy 350 V2 Zebra",
+                price: "42 000 ₽",
+                category: "shoes",
+                emoji: "👟",
+                color: "#ffffff",
+                phone: "+7 (999) 123-45-67"
+            }
+        ];
+
+        // State
+        let state = {
+            favorites: JSON.parse(localStorage.getItem('poizon_favorites') || '[]'),
+            activeCategory: 'all'
+        };
+
+        // Render Products
+        function renderProducts(category = 'all') {
+            const grid = document.getElementById('products-grid');
+            const filtered = category === 'all'
+                ? products
+                : products.filter(p => p.category === category);
+
+            grid.innerHTML = filtered.map((product, index) => {
+                const isLiked = state.favorites.includes(product.id);
+                return `
+                    <div class="card" style="animation-delay: ${index * 0.05}s">
+                        <div class="card-image" style="background: ${product.color}20">
+                            <span style="font-size: 64px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3))">${product.emoji}</span>
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${product.id})">
+                                <svg viewBox="0 0 24 24" stroke-width="2">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${product.title}</div>
+                            <div class="card-price">${product.price}</div>
+                            <a href="tel:${product.phone.replace(/\D/g, '')}" class="card-contact">
+                                <span>📱</span>
+                                <span>${product.phone}</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter Category
+        function filterCategory(category) {
+            state.activeCategory = category;
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.toggle('active', tab.textContent.toLowerCase().includes(category) || category === 'all');
+            });
+            renderProducts(category);
+        }
+
+        // Toggle Like
+        function toggleLike(id) {
+            const index = state.favorites.indexOf(id);
+            if (index === -1) {
+                state.favorites.push(id);
+            } else {
+                state.favorites.splice(index, 1);
+            }
+            localStorage.setItem('poizon_favorites', JSON.stringify(state.favorites));
+            updateFavoritesCount();
+            renderProducts(state.activeCategory);
+            if (document.getElementById('favorites-view').classList.contains('active')) {
+                renderFavorites();
+            }
+        }
+
+        // Update Favorites Count
+        function updateFavoritesCount() {
+            document.getElementById('favorites-count').textContent = state.favorites.length;
+        }
+
+        // Show Favorites
+        function showFavorites() {
+            document.getElementById('products-view').classList.add('hidden');
+            document.getElementById('favorites-view').classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            renderFavorites();
+        }
+
+        // Show Products
+        function showProducts() {
+            document.getElementById('products-view').classList.remove('hidden');
+            document.getElementById('favorites-view').classList.remove('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.nav-btn')[0].classList.add('active');
+        }
+
+        // Render Favorites
+        function renderFavorites() {
+            const content = document.getElementById('favorites-content');
+            const favorites = products.filter(p => state.favorites.includes(p.id));
+
+            if (favorites.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💔</div>
+                        <div class="empty-state-title">Пусто</div>
+                        <div class="empty-state-text">Добавьте товары в избранное<br>нажав на ❤️</div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="grid">
+                        ${favorites.map((product, index) => `
+                            <div class="card" style="animation-delay: ${index * 0.05}s">
+                                <div class="card-image" style="background: ${product.color}20">
+                                    <span style="font-size: 64px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3))">${product.emoji}</span>
+                                    <button class="like-btn liked" onclick="toggleLike(${product.id})">
+                                        <svg viewBox="0 0 24 24" stroke-width="2">
+                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-title">${product.title}</div>
+                                    <div class="card-price">${product.price}</div>
+                                    <a href="tel:${product.phone.replace(/\D/g, '')}" class="card-contact">
+                                        <span>📱</span>
+                                        <span>${product.phone}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        // Init
+        tg.ready();
+        renderProducts();
+        updateFavoritesCount();
+    </script>
+</body>
+</html>
