@@ -1,1 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoizonDeal</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        :root {
+            --accent: #8b5cf6;
+            --accent2: #ec4899;
+            --accent3: #06b6d4;
+            --text: #ffffff;
+            --text-muted: rgba(255,255,255,0.6);
+            --glass: rgba(255,255,255,0.05);
+            --glass-border: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #0a0a0f;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            top: -25%;
+            left: -25%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.2) 0%, transparent 50%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(5%, 5%) rotate(5deg); }
+            50% { transform: translate(-5%, 10%) rotate(-5deg); }
+            75% { transform: translate(10%, -5%) rotate(3deg); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* Main */
+        .main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* Hero */
+        .hero {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px 30px;
+            margin-bottom: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--accent), transparent, var(--accent2), transparent);
+            animation: rotate 4s linear infinite;
+            opacity: 0.1;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, rgba(255,255,255,0.8));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            flex: 1;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Categories */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .tab {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 10px 18px;
+            border-radius: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        /* Product Card */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: cardIn 0.5s ease-out both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+            border-color: var(--accent);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .card:hover .card-image img {
+            transform: scale(1.1);
+        }
+
+        .card-image-emoji {
+            font-size: 56px;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+        }
+
+        .like-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 2;
+        }
+
+        .like-btn:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .like-btn.liked {
+            background: #ef4444;
+            animation: heartBeat 0.5s ease;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .like-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .card-price {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent3), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-contact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .card-contact:hover {
+            background: var(--accent);
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .admin-close {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--glass);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .admin-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .form-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .form-btn:active {
+            transform: scale(0.98);
+        }
+
+        .admin-list {
+            margin-top: 30px;
+        }
+
+        .admin-list-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .admin-item {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .admin-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .admin-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .admin-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-item-price {
+            color: var(--accent3);
+            font-size: 14px;
+        }
+
+        .admin-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .admin-item-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-item-btn.edit {
+            background: var(--accent);
+            color: white;
+        }
+
+        .admin-item-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            padding: 12px 20px;
+            z-index: 100;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            color: var(--accent);
+        }
+
+        .nav-btn-icon {
+            font-size: 24px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-text {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-gradient"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">PoizonDeal</div>
+            <div class="header-btns">
+                <button class="icon-btn" onclick="showAdmin()" title="Админ">⚙️</button>
+                <button class="icon-btn" onclick="showFavorites()" title="Избранное">❤️</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+        <!-- Products View -->
+        <div id="products-view">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-icon">🛍️</div>
+                    <div class="hero-title">PoizonDeal</div>
+                    <div class="hero-subtitle">Лучшие вещи • Проверенные продавцы</div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="total-products">0</div>
+                    <div class="stat-label">Товаров</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="favorites-count">0</div>
+                    <div class="stat-label">В избранном</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="filterCategory('all')">Все</button>
+                <button class="tab" onclick="filterCategory('shoes')">👟 Обувь</button>
+                <button class="tab" onclick="filterCategory('clothes')">👕 Одежда</button>
+                <button class="tab" onclick="filterCategory('accessories')">⌚ Аксессуары</button>
+            </div>
+
+            <div class="grid" id="products-grid"></div>
+        </div>
+
+        <!-- Favorites View -->
+        <div id="favorites-view" style="display: none;">
+            <button class="icon-btn" onclick="showProducts()" style="margin-bottom: 20px;">←</button>
+            <div id="favorites-content"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <button class="nav-btn active" onclick="showProducts()">
+                <span class="nav-btn-icon">🏠</span>
+                Магазин
+            </button>
+            <button class="nav-btn" onclick="showFavorites()">
+                <span class="nav-btn-icon">❤️</span>
+                Избранное
+            </button>
+        </div>
+    </footer>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="admin-panel">
+        <div class="admin-header">
+            <div class="admin-title">⚙️ Админ-панель</div>
+            <button class="admin-close" onclick="hideAdmin()">×</button>
+        </div>
+
+        <div class="admin-form">
+            <div class="form-group">
+                <label class="form-label">Название товара</label>
+                <input type="text" class="form-input" id="admin-name" placeholder="Nike Air Jordan 1">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Цена</label>
+                <input type="text" class="form-input" id="admin-price" placeholder="45 000 ₽">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Категория</label>
+                <select class="form-input" id="admin-category">
+                    <option value="shoes">👟 Обувь</option>
+                    <option value="clothes">👕 Одежда</option>
+                    <option value="accessories">⌚ Аксессуары</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">URL фото (опционально)</label>
+                <input type="text" class="form-input" id="admin-image" placeholder="https://...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Эмодзи (если нет фото)</label>
+                <input type="text" class="form-input" id="admin-emoji" placeholder="👟">
+            </div>
+
+            <button class="form-btn" id="admin-submit" onclick="addProduct()">➕ Добавить товар</button>
+        </div>
+
+        <div class="admin-list">
+            <div class="admin-list-title">📦 Товары</div>
+            <div id="admin-products"></div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+
+        // Initial Products
+        const defaultProducts = [
+            { id: 1, title: "Jordan 1 Retro High OG", price: "45 000 ₽", category: "shoes", emoji: "👟", image: "" },
+            { id: 2, title: "Supreme Box Logo Hoodie", price: "32 000 ₽", category: "clothes", emoji: "👕", image: "" },
+            { id: 3, title: "Apple Watch Ultra 2", price: "78 000 ₽", category: "accessories", emoji: "⌚", image: "" },
+            { id: 4, title: "Nike Dunk Low Panda", price: "28 000 ₽", category: "shoes", emoji: "👟", image: "" },
+            { id: 5, title: "Gucci Marmont Belt", price: "55 000 ₽", category: "accessories", emoji: "👜", image: "" },
+            { id: 6, title: "Travis Scott x Nike", price: "65 000 ₽", category: "shoes", emoji: "👟", image: "" },
+            { id: 7, title: "Stussy 8-Ball Tee", price: "12 000 ₽", category: "clothes", emoji: "👕", image: "" },
+            { id: 8, title: "AirPods Pro 2", price: "35 000 ₽", category: "accessories", emoji: "🎧", image: "" },
+            { id: 9, title: "Adidas Samba OG", price: "18 000 ₽", category: "shoes", emoji: "👟", image: "" },
+            { id: 10, title: "Palace Tri-Ferg Hoodie", price: "25 000 ₽", category: "clothes", emoji: "👕", image: "" },
+            { id: 11, title: "Rolex Submariner", price: "850 000 ₽", category: "accessories", emoji: "⌚", image: "" },
+            { id: 12, title: "Yeezy 350 V2 Zebra", price: "42 000 ₽", category: "shoes", emoji: "👟", image: "" }
+        ];
+
+        // State
+        let state = {
+            products: JSON.parse(localStorage.getItem('poizon_products')) || defaultProducts,
+            favorites: JSON.parse(localStorage.getItem('poizon_favorites')) || [],
+            activeCategory: 'all',
+            editingId: null
+        };
+
+        // Create Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Save State
+        function saveState() {
+            localStorage.setItem('poizon_products', JSON.stringify(state.products));
+            localStorage.setItem('poizon_favorites', JSON.stringify(state.favorites));
+        }
+
+        // Render Products
+        function renderProducts(category = 'all') {
+            const grid = document.getElementById('products-grid');
+            const filtered = category === 'all'
+                ? state.products
+                : state.products.filter(p => p.category === category);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: span 2;">
+                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-state-title">Пусто</div>
+                        <div class="empty-state-text">Товаров в этой категории пока нет</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((product, index) => {
+                const isLiked = state.favorites.includes(product.id);
+                return `
+                    <div class="card" style="animation-delay: ${index * 0.05}s">
+                        <div class="card-image">
+                            ${product.image
+                                ? `<img src="${product.image}" alt="${product.title}">`
+                                : `<span class="card-image-emoji">${product.emoji}</span>`
+                            }
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${product.id})">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${product.title}</div>
+                            <div class="card-price">${product.price}</div>
+                            <a href="https://t.me/" class="card-contact">
+                                <span>💬</span>
+                                <span>Написать продавцу</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('total-products').textContent = state.products.length;
+        }
+
+        // Filter Category
+        function filterCategory(category) {
+            state.activeCategory = category;
+            document.querySelectorAll('.tab').forEach(tab => {
+                const tabCategory = tab.textContent.toLowerCase();
+                tab.classList.toggle('active',
+                    category === 'all' || tabCategory.includes(category));
+            });
+            renderProducts(category);
+        }
+
+        // Toggle Like
+        function toggleLike(id) {
+            const index = state.favorites.indexOf(id);
+            if (index === -1) {
+                state.favorites.push(id);
+            } else {
+                state.favorites.splice(index, 1);
+            }
+            saveState();
+            renderProducts(state.activeCategory);
+            updateStats();
+            if (document.getElementById('favorites-view').style.display !== 'none') {
+                renderFavorites();
+            }
+        }
+
+        // Update Stats
+        function updateStats() {
+            document.getElementById('favorites-count').textContent = state.favorites.length;
+        }
+
+        // Show Favorites
+        function showFavorites() {
+            document.getElementById('products-view').style.display = 'none';
+            document.getElementById('favorites-view').style.display = 'block';
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            renderFavorites();
+        }
+
+        // Show Products
+        function showProducts() {
+            document.getElementById('products-view').style.display = 'block';
+            document.getElementById('favorites-view').style.display = 'none';
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.nav-btn')[0].classList.add('active');
+        }
+
+        // Render Favorites
+        function renderFavorites() {
+            const content = document.getElementById('favorites-content');
+            const favorites = state.products.filter(p => state.favorites.includes(p.id));
+
+            if (favorites.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💔</div>
+                        <div class="empty-state-title">Пусто</div>
+                        <div class="empty-state-text">Добавьте товары в избранное<br>нажав на ❤️</div>
+                    </div>
+                `;
+                return;
+            }
+
+            content.innerHTML = `<div class="grid">${favorites.map((product, index) => `
+                <div class="card" style="animation-delay: ${index * 0.05}s">
+                    <div class="card-image">
+                        ${product.image
+                            ? `<img src="${product.image}" alt="${product.title}">`
+                            : `<span class="card-image-emoji">${product.emoji}</span>`
+                        }
+                        <button class="like-btn liked" onclick="toggleLike(${product.id})">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${product.title}</div>
+                        <div class="card-price">${product.price}</div>
+                        <a href="https://t.me/" class="card-contact">
+                            <span>💬</span>
+                            <span>Написать продавцу</span>
+                        </a>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        // Admin Panel
+        function showAdmin() {
+            document.getElementById('admin-panel').classList.add('active');
+            renderAdminList();
+            resetAdminForm();
+        }
+
+        function hideAdmin() {
+            document.getElementById('admin-panel').classList.remove('active');
+        }
+
+        function resetAdminForm() {
+            document.getElementById('admin-name').value = '';
+            document.getElementById('admin-price').value = '';
+            document.getElementById('admin-category').value = 'shoes';
+            document.getElementById('admin-image').value = '';
+            document.getElementById('admin-emoji').value = '';
+            document.getElementById('admin-submit').textContent = '➕ Добавить товар';
+            state.editingId = null;
+        }
+
+        function addProduct() {
+            const name = document.getElementById('admin-name').value.trim();
+            const price = document.getElementById('admin-price').value.trim();
+            const category = document.getElementById('admin-category').value;
+            const image = document.getElementById('admin-image').value.trim();
+            const emoji = document.getElementById('admin-emoji').value.trim() || '📦';
+
+            if (!name || !price) {
+                alert('Заполните название и цену');
+                return;
+            }
+
+            if (state.editingId) {
+                const index = state.products.findIndex(p => p.id === state.editingId);
+                if (index !== -1) {
+                    state.products[index] = { ...state.products[index], title: name, price, category, image, emoji };
+                }
+            } else {
+                state.products.push({
+                    id: Date.now(),
+                    title: name,
+                    price,
+                    category,
+                    image,
+                    emoji
+                });
+            }
+
+            saveState();
+            renderProducts();
+            renderAdminList();
+            resetAdminForm();
+        }
+
+        function editProduct(id) {
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('admin-name').value = product.title;
+            document.getElementById('admin-price').value = product.price;
+            document.getElementById('admin-category').value = product.category;
+            document.getElementById('admin-image').value = product.image || '';
+            document.getElementById('admin-emoji').value = product.emoji;
+            document.getElementById('admin-submit').textContent = '💾 Сохранить';
+            state.editingId = id;
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Удалить этот товар?')) return;
+            state.products = state.products.filter(p => p.id !== id);
+            state.favorites = state.favorites.filter(f => f !== id);
+            saveState();
+            renderProducts();
+            renderAdminList();
+            updateStats();
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('admin-products');
+            list.innerHTML = state.products.map(product => `
+                <div class="admin-item">
+                    <div class="admin-item-img">
+                        ${product.image
+                            ? `<img src="${product.image}" alt="${product.title}">`
+                            : product.emoji
+                        }
+                    </div>
+                    <div class="admin-item-info">
+                        <div class="admin-item-name">${product.title}</div>
+                        <div class="admin-item-price">${product.price}</div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="admin-item-btn edit" onclick="editProduct(${product.id})">✏️</button>
+                        <button class="admin-item-btn delete" onclick="deleteProduct(${product.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Init
+        tg.ready();
+        createParticles();
+        renderProducts();
+        updateStats();
+    </script>
+</body>
+</html>
