@@ -285,6 +285,8 @@
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             animation: cardIn 0.5s ease-out both;
             cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         @keyframes cardIn {
@@ -292,10 +294,9 @@
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        .card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
-            border-color: var(--accent);
+        .card:active {
+            transform: scale(0.98);
+            opacity: 0.9;
         }
 
         .card-image {
@@ -341,6 +342,8 @@
             cursor: pointer;
             transition: all 0.3s;
             z-index: 2;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .like-btn:hover {
@@ -365,6 +368,10 @@
 
         .card-body {
             padding: 16px;
+        }
+
+        .card-body:active {
+            background: rgba(139, 92, 246, 0.1);
         }
 
         .card-title {
@@ -803,6 +810,20 @@
             font-size: 24px;
         }
 
+        /* Footer Brand */
+        .footer-brand {
+            text-align: center;
+            padding: 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .footer-brand a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
         /* Empty State */
         .empty-state {
             text-align: center;
@@ -893,6 +914,7 @@
                 Избранное
             </button>
         </div>
+        <div class="footer-brand">by <a href="https://t.me/6689667236" target="_blank">danrich</a></div>
     </footer>
 
     <!-- Product Detail Modal -->
@@ -910,7 +932,7 @@
                         <span>❤️</span>
                         <span>В избранное</span>
                     </button>
-                    <a href="https://t.me/" class="modal-btn contact">
+                    <a href="https://t.me/ha1ron224" class="modal-btn contact">
                         <span>💬</span>
                         <span>Написать</span>
                     </a>
@@ -989,8 +1011,8 @@
             { id: 12, title: "Yeezy 350 V2 Zebra", price: "42 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Adidas Yeezy 350 V2 Zebra - культовый силуэт Канье Уэста. Размеры 40-45. Новые." }
         ];
 
-        // Admin ID - replace with your Telegram ID
-        const ADMIN_ID = 6689667239;
+        // Admin IDs - replace with your Telegram IDs
+        const ADMIN_IDS = [6689667239, 1132300702];
 
         // Current modal product
         let currentModalProduct = null;
@@ -998,7 +1020,7 @@
         // Check if user is admin
         function isAdmin() {
             const userId = tg.initDataUnsafe?.user?.id;
-            return userId === ADMIN_ID;
+            return ADMIN_IDS.includes(userId);
         }
 
         // State
@@ -1107,7 +1129,7 @@
                         <div class="card-body">
                             <div class="card-title">${product.title}</div>
                             <div class="card-price">${product.price}</div>
-                            <a href="https://t.me/" class="card-contact" onclick="event.stopPropagation()">
+                            <a href="https://t.me/ha1ron224" class="card-contact" onclick="event.stopPropagation()">
                                 <span>💬</span>
                                 <span>Написать</span>
                             </a>
@@ -1200,7 +1222,7 @@
                     <div class="card-body">
                         <div class="card-title">${product.title}</div>
                         <div class="card-price">${product.price}</div>
-                        <a href="https://t.me/" class="card-contact" onclick="event.stopPropagation()">
+                        <a href="https://t.me/ha1ron224" class="card-contact" onclick="event.stopPropagation()">
                             <span>💬</span>
                             <span>Написать</span>
                         </a>
