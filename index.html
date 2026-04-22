@@ -284,6 +284,7 @@
             overflow: hidden;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             animation: cardIn 0.5s ease-out both;
+            cursor: pointer;
         }
 
         @keyframes cardIn {
@@ -404,6 +405,165 @@
             background: var(--accent);
         }
 
+        /* Product Detail Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            max-width: 500px;
+            margin: 20px auto;
+            padding-bottom: 40px;
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-image-emoji {
+            font-size: 120px;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+        }
+
+        .modal-content {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            margin: 0 20px;
+        }
+
+        .modal-category {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--accent);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .modal-price {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent3), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .modal-description {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.contact {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+        }
+
+        .modal-btn.contact:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .modal-btn.like {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: white;
+        }
+
+        .modal-btn.like:hover {
+            background: var(--accent);
+        }
+
+        .modal-btn.like.liked {
+            background: #ef4444;
+        }
+
         /* Admin Panel */
         .admin-panel {
             display: none;
@@ -465,7 +625,7 @@
             letter-spacing: 1px;
         }
 
-        .form-input {
+        .form-input, .form-textarea {
             width: 100%;
             padding: 14px 16px;
             background: var(--glass);
@@ -475,9 +635,15 @@
             font-size: 16px;
             outline: none;
             transition: all 0.3s;
+            font-family: inherit;
         }
 
-        .form-input:focus {
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-textarea:focus {
             border-color: var(--accent);
             box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
         }
@@ -560,6 +726,15 @@
         .admin-item-price {
             color: var(--accent3);
             font-size: 14px;
+        }
+
+        .admin-item-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .admin-item-actions {
@@ -661,9 +836,7 @@
     <header class="header">
         <div class="header-content">
             <div class="logo">PoizonDeal</div>
-            <div class="header-btns">
-                <button class="icon-btn" onclick="showAdmin()" title="Админ">⚙️</button>
-                <button class="icon-btn" onclick="showFavorites()" title="Избранное">❤️</button>
+            <div class="header-btns" id="header-btns">
             </div>
         </div>
     </header>
@@ -722,6 +895,30 @@
         </div>
     </footer>
 
+    <!-- Product Detail Modal -->
+    <div class="modal-overlay" id="product-modal">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div class="modal">
+            <div class="modal-image" id="modal-image"></div>
+            <div class="modal-content">
+                <div class="modal-category" id="modal-category"></div>
+                <div class="modal-title" id="modal-title"></div>
+                <div class="modal-price" id="modal-price"></div>
+                <div class="modal-description" id="modal-description"></div>
+                <div class="modal-actions">
+                    <button class="modal-btn like" id="modal-like-btn" onclick="toggleLikeFromModal()">
+                        <span>❤️</span>
+                        <span>В избранное</span>
+                    </button>
+                    <a href="https://t.me/" class="modal-btn contact">
+                        <span>💬</span>
+                        <span>Написать</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Admin Panel -->
     <div class="admin-panel" id="admin-panel">
         <div class="admin-header">
@@ -759,6 +956,11 @@
                 <input type="text" class="form-input" id="admin-emoji" placeholder="👟">
             </div>
 
+            <div class="form-group">
+                <label class="form-label">Описание товара</label>
+                <textarea class="form-textarea" id="admin-description" placeholder="Подробное описание товара..."></textarea>
+            </div>
+
             <button class="form-btn" id="admin-submit" onclick="addProduct()">➕ Добавить товар</button>
         </div>
 
@@ -771,21 +973,33 @@
     <script>
         const tg = window.Telegram.WebApp;
 
-        // Initial Products
+        // Initial Products with descriptions
         const defaultProducts = [
-            { id: 1, title: "Jordan 1 Retro High OG", price: "45 000 ₽", category: "shoes", emoji: "👟", image: "" },
-            { id: 2, title: "Supreme Box Logo Hoodie", price: "32 000 ₽", category: "clothes", emoji: "👕", image: "" },
-            { id: 3, title: "Apple Watch Ultra 2", price: "78 000 ₽", category: "accessories", emoji: "⌚", image: "" },
-            { id: 4, title: "Nike Dunk Low Panda", price: "28 000 ₽", category: "shoes", emoji: "👟", image: "" },
-            { id: 5, title: "Gucci Marmont Belt", price: "55 000 ₽", category: "accessories", emoji: "👜", image: "" },
-            { id: 6, title: "Travis Scott x Nike", price: "65 000 ₽", category: "shoes", emoji: "👟", image: "" },
-            { id: 7, title: "Stussy 8-Ball Tee", price: "12 000 ₽", category: "clothes", emoji: "👕", image: "" },
-            { id: 8, title: "AirPods Pro 2", price: "35 000 ₽", category: "accessories", emoji: "🎧", image: "" },
-            { id: 9, title: "Adidas Samba OG", price: "18 000 ₽", category: "shoes", emoji: "👟", image: "" },
-            { id: 10, title: "Palace Tri-Ferg Hoodie", price: "25 000 ₽", category: "clothes", emoji: "👕", image: "" },
-            { id: 11, title: "Rolex Submariner", price: "850 000 ₽", category: "accessories", emoji: "⌚", image: "" },
-            { id: 12, title: "Yeezy 350 V2 Zebra", price: "42 000 ₽", category: "shoes", emoji: "👟", image: "" }
+            { id: 1, title: "Jordan 1 Retro High OG", price: "45 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Классические кроссовки Jordan в оригинальном цвете. Размеры 40-45 в наличии. Состояние отличное, без дефектов." },
+            { id: 2, title: "Supreme Box Logo Hoodie", price: "32 000 ₽", category: "clothes", emoji: "👕", image: "", description: "Худи Supreme с культовым бокс-лого. Фирменное качество хлопка, мягкий флис внутри. Размер L/XL." },
+            { id: 3, title: "Apple Watch Ultra 2", price: "78 000 ₽", category: "accessories", emoji: "⌚", image: "", description: "Новые Apple Watch Ultra 2 в заводской упаковке. Гарантия 12 месяцев. Titanium корпус 49mm." },
+            { id: 4, title: "Nike Dunk Low Panda", price: "28 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Бестселлер Nike Dunk Low в расцветке Panda. Размеры 38-44. Новые, в коробке." },
+            { id: 5, title: "Gucci Marmont Belt", price: "55 000 ₽", category: "accessories", emoji: "👜", image: "", description: "Ремень Gucci Marmont с фирменной пряжкой GG. Кожаный, цвет чёрный. Размер 90/95/100." },
+            { id: 6, title: "Travis Scott x Nike", price: "65 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Коллаборация Travis Scott и Nike. Уникальный силуэт и качество. Размеры 41-44." },
+            { id: 7, title: "Stussy 8-Ball Tee", price: "12 000 ₽", category: "clothes", emoji: "👕", image: "", description: "Легендарная футболка Stussy с принтом 8-Ball. 100% хлопок, классическая посадка." },
+            { id: 8, title: "AirPods Pro 2", price: "35 000 ₽", category: "accessories", emoji: "🎧", image: "", description: "Apple AirPods Pro 2 с USB-C. Активное шумоподавление, Spatial Audio. Новые." },
+            { id: 9, title: "Adidas Samba OG", price: "18 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Классика Adidas Samba в оригинальной расцветке. Кожаный верх, подошва гуми. Размеры 40-45." },
+            { id: 10, title: "Palace Tri-Ferg Hoodie", price: "25 000 ₽", category: "clothes", emoji: "👕", image: "", description: "Худи Palace с культовым три-фером. Тяжёлый флис, капюшон с двойной подкладкой." },
+            { id: 11, title: "Rolex Submariner", price: "850 000 ₽", category: "accessories", emoji: "⌚", image: "", description: "Rolex Submariner Date в стальном корпусе. Оригинал с заводской гарантией. Коробка, документы." },
+            { id: 12, title: "Yeezy 350 V2 Zebra", price: "42 000 ₽", category: "shoes", emoji: "👟", image: "", description: "Adidas Yeezy 350 V2 Zebra - культовый силуэт Канье Уэста. Размеры 40-45. Новые." }
         ];
+
+        // Admin ID - replace with your Telegram ID
+        const ADMIN_ID = 6689667239;
+
+        // Current modal product
+        let currentModalProduct = null;
+
+        // Check if user is admin
+        function isAdmin() {
+            const userId = tg.initDataUnsafe?.user?.id;
+            return userId === ADMIN_ID;
+        }
 
         // State
         let state = {
@@ -814,6 +1028,49 @@
             localStorage.setItem('poizon_favorites', JSON.stringify(state.favorites));
         }
 
+        // Open Product Modal
+        function openProductModal(id) {
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            currentModalProduct = product;
+            const isLiked = state.favorites.includes(product.id);
+            const categoryNames = { shoes: '👟 Обувь', clothes: '👕 Одежда', accessories: '⌚ Аксессуары' };
+
+            document.getElementById('modal-image').innerHTML = product.image
+                ? `<img src="${product.image}" alt="${product.title}">`
+                : `<span class="modal-image-emoji">${product.emoji}</span>`;
+
+            document.getElementById('modal-category').textContent = categoryNames[product.category] || product.category;
+            document.getElementById('modal-title').textContent = product.title;
+            document.getElementById('modal-price').textContent = product.price;
+            document.getElementById('modal-description').textContent = product.description || 'Описание не указано';
+
+            const likeBtn = document.getElementById('modal-like-btn');
+            likeBtn.className = `modal-btn like ${isLiked ? 'liked' : ''}`;
+            likeBtn.innerHTML = `<span>${isLiked ? '💔' : '❤️'}</span><span>${isLiked ? 'Убрать' : 'В избранное'}</span>`;
+
+            document.getElementById('product-modal').classList.add('active');
+            tg.HapticFeedback.impactOccurred('light');
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('product-modal').classList.remove('active');
+            currentModalProduct = null;
+        }
+
+        // Toggle Like from Modal
+        function toggleLikeFromModal() {
+            if (currentModalProduct) {
+                toggleLike(currentModalProduct.id);
+                const isLiked = state.favorites.includes(currentModalProduct.id);
+                const likeBtn = document.getElementById('modal-like-btn');
+                likeBtn.className = `modal-btn like ${isLiked ? 'liked' : ''}`;
+                likeBtn.innerHTML = `<span>${isLiked ? '💔' : '❤️'}</span><span>${isLiked ? 'Убрать' : 'В избранное'}</span>`;
+            }
+        }
+
         // Render Products
         function renderProducts(category = 'all') {
             const grid = document.getElementById('products-grid');
@@ -835,13 +1092,13 @@
             grid.innerHTML = filtered.map((product, index) => {
                 const isLiked = state.favorites.includes(product.id);
                 return `
-                    <div class="card" style="animation-delay: ${index * 0.05}s">
+                    <div class="card" style="animation-delay: ${index * 0.05}s" onclick="openProductModal(${product.id})">
                         <div class="card-image">
                             ${product.image
                                 ? `<img src="${product.image}" alt="${product.title}">`
                                 : `<span class="card-image-emoji">${product.emoji}</span>`
                             }
-                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${product.id})">
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLike(${product.id})">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                 </svg>
@@ -850,9 +1107,9 @@
                         <div class="card-body">
                             <div class="card-title">${product.title}</div>
                             <div class="card-price">${product.price}</div>
-                            <a href="https://t.me/" class="card-contact">
+                            <a href="https://t.me/" class="card-contact" onclick="event.stopPropagation()">
                                 <span>💬</span>
-                                <span>Написать продавцу</span>
+                                <span>Написать</span>
                             </a>
                         </div>
                     </div>
@@ -928,13 +1185,13 @@
             }
 
             content.innerHTML = `<div class="grid">${favorites.map((product, index) => `
-                <div class="card" style="animation-delay: ${index * 0.05}s">
+                <div class="card" style="animation-delay: ${index * 0.05}s" onclick="openProductModal(${product.id})">
                     <div class="card-image">
                         ${product.image
                             ? `<img src="${product.image}" alt="${product.title}">`
                             : `<span class="card-image-emoji">${product.emoji}</span>`
                         }
-                        <button class="like-btn liked" onclick="toggleLike(${product.id})">
+                        <button class="like-btn liked" onclick="event.stopPropagation(); toggleLike(${product.id})">
                             <svg viewBox="0 0 24 24">
                                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                             </svg>
@@ -943,9 +1200,9 @@
                     <div class="card-body">
                         <div class="card-title">${product.title}</div>
                         <div class="card-price">${product.price}</div>
-                        <a href="https://t.me/" class="card-contact">
+                        <a href="https://t.me/" class="card-contact" onclick="event.stopPropagation()">
                             <span>💬</span>
-                            <span>Написать продавцу</span>
+                            <span>Написать</span>
                         </a>
                     </div>
                 </div>
@@ -954,6 +1211,10 @@
 
         // Admin Panel
         function showAdmin() {
+            if (!isAdmin()) {
+                alert('⛔ Доступ только для администратора');
+                return;
+            }
             document.getElementById('admin-panel').classList.add('active');
             renderAdminList();
             resetAdminForm();
@@ -969,6 +1230,7 @@
             document.getElementById('admin-category').value = 'shoes';
             document.getElementById('admin-image').value = '';
             document.getElementById('admin-emoji').value = '';
+            document.getElementById('admin-description').value = '';
             document.getElementById('admin-submit').textContent = '➕ Добавить товар';
             state.editingId = null;
         }
@@ -979,6 +1241,7 @@
             const category = document.getElementById('admin-category').value;
             const image = document.getElementById('admin-image').value.trim();
             const emoji = document.getElementById('admin-emoji').value.trim() || '📦';
+            const description = document.getElementById('admin-description').value.trim();
 
             if (!name || !price) {
                 alert('Заполните название и цену');
@@ -988,7 +1251,7 @@
             if (state.editingId) {
                 const index = state.products.findIndex(p => p.id === state.editingId);
                 if (index !== -1) {
-                    state.products[index] = { ...state.products[index], title: name, price, category, image, emoji };
+                    state.products[index] = { ...state.products[index], title: name, price, category, image, emoji, description };
                 }
             } else {
                 state.products.push({
@@ -997,7 +1260,8 @@
                     price,
                     category,
                     image,
-                    emoji
+                    emoji,
+                    description
                 });
             }
 
@@ -1016,6 +1280,7 @@
             document.getElementById('admin-category').value = product.category;
             document.getElementById('admin-image').value = product.image || '';
             document.getElementById('admin-emoji').value = product.emoji;
+            document.getElementById('admin-description').value = product.description || '';
             document.getElementById('admin-submit').textContent = '💾 Сохранить';
             state.editingId = id;
         }
@@ -1043,6 +1308,7 @@
                     <div class="admin-item-info">
                         <div class="admin-item-name">${product.title}</div>
                         <div class="admin-item-price">${product.price}</div>
+                        <div class="admin-item-desc">${product.description || 'Без описания'}</div>
                     </div>
                     <div class="admin-item-actions">
                         <button class="admin-item-btn edit" onclick="editProduct(${product.id})">✏️</button>
@@ -1052,10 +1318,31 @@
             `).join('');
         }
 
+        // Header
+        function renderHeader() {
+            const container = document.getElementById('header-btns');
+            if (isAdmin()) {
+                container.innerHTML = `
+                    <button class="icon-btn" onclick="showAdmin()" title="Админ">⚙️</button>
+                    <button class="icon-btn" onclick="showFavorites()" title="Избранное">❤️</button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button class="icon-btn" onclick="showFavorites()" title="Избранное">❤️</button>
+                `;
+            }
+        }
+
+        // Close modal on overlay click
+        document.getElementById('product-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
         // Init
         tg.ready();
         createParticles();
         renderProducts();
+        renderHeader();
         updateStats();
     </script>
 </body>
